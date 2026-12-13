@@ -76,8 +76,11 @@ export const PrdWorkspacePage: React.FC<Props> = ({
     } else if (prds.length === 0) {
       setSelectedPrdId(null);
     }
+  }, [prds, selectedPrdId]);
+
+  useEffect(() => {
     setEditing(false);
-  }, [bundle?.request.id, prds, selectedPrdId]);
+  }, [bundle?.request.id]);
 
   useEffect(() => {
     if (activePrd) {
@@ -95,7 +98,8 @@ export const PrdWorkspacePage: React.FC<Props> = ({
     }
   }, [activePrd]);
 
-  const canEdit = (userRole === 'developer' || userRole === 'manager') && activePrd && !['approved', 'superseded'].includes(activePrd.status);
+  const canAuthor = userRole === 'developer' || userRole === 'manager';
+  const canEdit = canAuthor && activePrd && !['approved', 'superseded'].includes(activePrd.status);
   const canApprove = userRole === 'manager';
 
   const run = async (key: string, fn: () => Promise<void>) => {
@@ -141,8 +145,8 @@ export const PrdWorkspacePage: React.FC<Props> = ({
           {bundle && (
             <button
               type="button"
-              disabled={userRole === 'requester' || busy !== null}
-              title={userRole === 'requester' ? 'Requires developer or manager role' : 'Generate PRD version via Gemini'}
+              disabled={!canAuthor || busy !== null}
+              title={!canAuthor ? 'Requires developer or manager role' : 'Generate PRD version via Gemini'}
               onClick={() => run('gen', () => onGeneratePrd(bundle.request.id))}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-xs font-medium text-white"
             >
@@ -231,7 +235,7 @@ export const PrdWorkspacePage: React.FC<Props> = ({
                           <div><strong>{c.party_a_name}:</strong> {c.party_a_position}</div>
                           <div><strong>{c.party_b_name}:</strong> {c.party_b_position}</div>
                         </div>
-                        {c.status === 'open' && userRole !== 'requester' && (
+                        {c.status === 'open' && canAuthor && (
                           <div className="space-y-1.5 pt-2 border-t border-orange-200 dark:border-orange-500/20">
                             <input
                               type="text"

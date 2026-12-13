@@ -28,7 +28,8 @@ export const AuditLogsPage: React.FC<Props> = ({
         <ShieldAlert className="w-8 h-8 text-amber-500 mx-auto" />
         <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">Audit Logs Restricted by RBAC</h3>
         <p className="text-xs text-zinc-600 dark:text-zinc-300">
-          Viewing persistent AI decision and tool execution audit logs requires <strong>developer</strong> or <strong>manager</strong> role.
+          Viewing persistent AI decision and tool execution audit logs requires <strong>developer</strong>,{' '}
+          <strong>manager</strong>, or <strong>admin</strong> role.
         </p>
       </div>
     );

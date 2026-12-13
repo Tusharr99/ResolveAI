@@ -40,6 +40,7 @@ export const KnowledgeBasePage: React.FC<Props> = ({
   const [sourceRef, setSourceRef] = useState('');
   const [tags, setTags] = useState('');
   const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const canWrite = userRole === 'developer' || userRole === 'manager';
 
@@ -98,9 +99,9 @@ export const KnowledgeBasePage: React.FC<Props> = ({
         </button>
       </form>
 
-      {error && (
+      {(error || actionError) && (
         <div className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-3.5 text-xs text-rose-700 dark:text-rose-300">
-          {error}
+          {actionError || error}
         </div>
       )}
 
@@ -109,6 +110,7 @@ export const KnowledgeBasePage: React.FC<Props> = ({
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
+            setActionError(null);
             try {
               await onAdd({
                 record_type: recordType,
@@ -126,6 +128,8 @@ export const KnowledgeBasePage: React.FC<Props> = ({
               setSourceRef('');
               setTags('');
               setShowAdd(false);
+            } catch (err) {
+              setActionError(err instanceof Error ? err.message : 'Failed to save knowledge record');
             } finally {
               setBusy(false);
             }
@@ -193,7 +197,14 @@ export const KnowledgeBasePage: React.FC<Props> = ({
                 {!kb.is_fresh && canWrite && (
                   <button
                     type="button"
-                    onClick={() => onVerify(kb.id)}
+                    onClick={async () => {
+                      setActionError(null);
+                      try {
+                        await onVerify(kb.id);
+                      } catch (err) {
+                        setActionError(err instanceof Error ? err.message : 'Failed to verify knowledge record');
+                      }
+                    }}
                     className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" /> Re-verify Freshness

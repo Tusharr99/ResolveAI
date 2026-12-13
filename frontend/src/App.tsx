@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Bot,
@@ -97,6 +97,9 @@ export function App() {
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [auditError, setAuditError] = useState<string | null>(null);
 
+  const selectedRequestIdRef = useRef<string | null>(selectedRequestId);
+  selectedRequestIdRef.current = selectedRequestId;
+
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
     localStorage.setItem('resolveai_theme', darkMode ? 'dark' : 'light');
@@ -170,17 +173,13 @@ export function App() {
       setTickets(tkts);
       setKnowledge(kb);
 
-      if (currentUser.role === 'requester' && bundle && bundle.request.requester_user_id !== currentUser.id) {
-        setBundle(null);
-      }
-      if (!selectedRequestId && reqs.length > 0) {
-        setSelectedRequestId(reqs[0].id);
-      } else if (reqs.length === 0) {
+      const activeId = selectedRequestIdRef.current;
+      if (reqs.length === 0) {
         setSelectedRequestId(null);
         setBundle(null);
-      } else if (selectedRequestId && reqs.some((r) => r.id === selectedRequestId)) {
-        await loadRequestBundle(selectedRequestId);
-      } else if (reqs.length > 0) {
+      } else if (activeId && reqs.some((r) => r.id === activeId)) {
+        await loadRequestBundle(activeId);
+      } else {
         setSelectedRequestId(reqs[0].id);
       }
 
@@ -199,7 +198,7 @@ export function App() {
     } finally {
       setLoadingGlobal(false);
     }
-  }, [bundle, currentUser, loadRequestBundle, selectedRequestId]);
+  }, [currentUser, loadRequestBundle]);
 
   useEffect(() => {
     if (currentUser) {
@@ -651,6 +650,7 @@ export function App() {
               onSelectRequest={(id) => setSelectedRequestId(id)}
               onCreateRequest={async (payload) => {
                 const created = await api.createRequest(payload);
+                selectedRequestIdRef.current = created.request.id;
                 setSelectedRequestId(created.request.id);
                 setBundle(created);
                 await refreshAll();

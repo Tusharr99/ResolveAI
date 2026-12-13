@@ -49,7 +49,13 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     let detail = `HTTP ${res.status}`;
     try {
       const errBody = await res.json();
-      if (errBody?.error?.message) {
+      const fieldErrors = errBody?.error?.details?.errors;
+      if (Array.isArray(fieldErrors) && fieldErrors.length > 0) {
+        detail = fieldErrors
+          .map((item: { msg?: string }) => String(item?.msg || '').replace(/^Value error,\s*/i, ''))
+          .filter(Boolean)
+          .join(' ');
+      } else if (errBody?.error?.message) {
         detail = errBody.error.message;
       } else if (typeof errBody?.detail === 'string') {
         detail = errBody.detail;
