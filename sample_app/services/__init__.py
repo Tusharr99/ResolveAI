@@ -1,0 +1,1 @@
+"""FinCollect domain services."""

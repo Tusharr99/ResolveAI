@@ -1,0 +1,9 @@
+{
+  "calling_window_start": "08:00",
+  "calling_window_end": "19:00",
+  "timezone": "Asia/Kolkata",
+  "enforce_compliance_cutoff": true,
+  "max_daily_attempts_per_customer": 3,
+  "compliance_policy_ref": "RBI-COLL-2024-7PM",
+  "allow_supervisor_override": false
+}
